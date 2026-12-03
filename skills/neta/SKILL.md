@@ -1,67 +1,72 @@
 ---
 name: neta
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   language: "zh-CN"
   cli: "@neta-art/neta-cli"
-description: 使用 Neta CLI（@neta-art/neta-cli）创作 Neta 世界、角色和互动剧情，配置世界手机，生成多模态素材，发布 Neta 世界网页作品，或同步本地项目。
+description: 使用 Neta CLI（@neta-art/neta-cli）创作 Neta 世界、角色与互动剧情（Roleplay/酒馆卡），配置世界小手机，生成图/视频/音频/3D 素材，发布 Neta 世界网页作品，或通过 Runtime 同步本地项目。当用户提到 Neta、neta.art、world_... 世界、角色卡与世界观搭建、多模态素材生成、网页作品发布或 neta CLI 时触发。
 ---
 
 # Neta CLI
 
-统一使用 `neta`（`@neta-art/neta-cli`，需 Node ≥ 24）。在 Neta 世界工作区内运行世界创作与作品发布命令。
+统一使用 `neta`（`@neta-art/neta-cli`，需 Node ≥ 24）。操作前先区分命令运行的上下文边界：
 
-## 环境与身份
+1. **空间管理与本机直连命令**（`auth`、`spaces`、`models`、`tasks`、`runtime`、`run`、`prompt`，以及带前置 `-s` 的 `neta -s <target> generate`）：直接在本机运行，读取 `~/.config/cohub/auth.json` 登录态。`-s <target>` 与文件复制路径 `<target>:<path>` 同时支持 `world_...`（自动解析为该世界的 Space ID）、`<spaceId>`、`<owner>/<slug>` 与 `home`。
+2. **世界工作区命令**（下表 `config`、`world`、`phase`、`phone`、`document`、`atom`、`work`、`roleplay`、`generate <media>`、`narrating`、`reveal`、`seed`、`questionnaire`、`artifact`、`find`）：读写世界目录（云端为 `/workspace`），且线上作品注册、封面截图、世界 slug 与世界作品生成依赖沙箱注入的 `COHUB_SPACE_ID` 和 `COHUB_EXECUTION_TOKEN`。
+   - **已在世界云端沙箱内**：直接运行 `node /mods/neta/neta <cmd> …`。
+   - **从本机操作远端 Neta 世界**：文件传输用 `neta -s <worldId|spaceId> spaces files …`；世界命令通过 `neta -s <worldId|spaceId> run -- node /mods/neta/neta <cmd> …` 在远端 `/workspace` 执行，勿在本机普通项目目录裸跑（否则只改本机目录且跳过线上注册）。
+
+## 环境与目标空间
 
 ```bash
-neta --version                # @neta-art/neta-cli 版本
-neta auth whoami --json       # 检查登录态
-neta auth login               # 未登录时设备码登录
+neta --version                        # @neta-art/neta-cli 版本（缺失时 npm install -g @neta-art/neta-cli）
+neta auth whoami --json               # 检查登录态；未登录运行 neta auth login
+neta spaces ls --json                 # 查找已有世界（名称形如 world_...）或空间
+neta -s <target> spaces get --json    # 查看指定世界/空间详情（普通本地目录无默认空间，须传 -s）
 ```
-
-缺失时安装：`npm install -g @neta-art/neta-cli`。
-
-用 `neta spaces get --json` 查看当前空间，或用 `neta spaces ls --json` 查找目标空间。管理空间文件时用 `neta -s <spaceId> spaces files …` 指定目标。
 
 ## 命令路由
 
-具体参数以 `neta <cmd> --help` 或 `neta help <topic>` 为准。
+具体参数与输入 JSON 结构以 `neta <cmd> --help` 或 `neta help <topic>` 为准；写入类命令（`atom add/update/mv`、`roleplay`、`config set`）通过 stdin 接收单行 JSON（NDJSON），禁止手写修改 `.neta/` 或 `works/*.json`。
 
 | 领域 | 命令 | 帮助主题 / 入口 |
 | --- | --- | --- |
-| 世界配置与阶段 | `neta config` / `world` / `phase` | `neta help conventions` |
-| 世界手机 | `neta phone` | `neta help phone-theme` / `phone-style` / `phone-notify` / `config-phone-social` |
+| 世界配置与阶段 | `neta config` / `world` / `phase` | `neta help conventions` / `output` |
+| 世界手机 | `neta phone` | `neta help phone-theme` / `phone-style` / `phone-widget` / `phone-notify` / `config-phone-social` |
 | 文档与实体 | `neta document` / `atom` | `neta atom --help` |
-| 世界作品与网页作品 | `neta work` | `neta help work-web` |
+| 世界作品与网页作品 | `neta work` | [发布](references/发布.md)、`neta help work-web` / `opening-app` |
 | Roleplay 卡片 | `neta roleplay` | `neta help roleplay-card` / `roleplay-lorebook` / `roleplay-files` |
-| 多模态生成 | `neta generate`（`image`/`video`/`audio`/`3d`/`status`/`reconcile`） | [生成](references/生成.md)、`neta help generate-models` |
-| 叙事与长文阅读 | `neta narrating` / `reveal` / `seed` | `neta help narrating-json` / `reveal-steps` |
-| 表单与产物 | `neta questionnaire` / `artifact` | `neta help questionnaire-format` / `artifact-page` |
-| 检索与模板 | `neta find` / `template` | `neta find --help` |
-| 空间文件与本地项目 | `neta spaces files` / `neta runtime` | `neta spaces files --help` / `neta runtime --help` |
+| 多模态生成 | `neta generate` / `neta -s <target> generate` | [生成](references/生成.md)、`neta help generate-models` / `generate-inputs` / `generate-audio` |
+| 展卷与长文导入 | `neta reveal` / `narrating` / `seed` | `neta help reveal-steps` / `narrating-json` |
+| 表单与交互页 | `neta questionnaire` / `artifact` | `neta help questionnaire-format` / `artifact-page` |
+| 检索与模板 | `neta find` / `template` | `neta find --help` / `neta template search --help` |
+| 空间文件、远端执行与本地接入 | `neta spaces files` / `run` / `prompt` / `runtime` | `neta spaces files --help` / `neta run --help` / [本地接入](references/本地接入.md) |
 
 ## 按需加载参考
 
-- 多模态生成（图 / 视频 / 音频 / 3D）：[生成](references/生成.md)
-- 发布与更新 Neta 世界网页作品：[发布](references/发布.md)（含 [发布体验](references/发布体验.md) 与 [发布卡](references/发布卡.md)）
-- 本地项目 Runtime 绑定、会话同步与历史导入：[本地接入](references/本地接入.md)
+- 生成图片、视频、音频、音乐或 3D（区分本机落盘与世界内生成）：[生成](references/生成.md)
+- 发布或更新 Neta 世界网页作品：[发布](references/发布.md)（验收读 [发布体验](references/发布体验.md)，交付读 [发布卡](references/发布卡.md)）
+- 将本地目录与宿主会话同步到支持 Runtime 的空间：[本地接入](references/本地接入.md)
 
 ## 作品与模板参考（Neta Studio）
 
-- 案例、灵感与公开作品统一引导前往 **Neta Studio**（https://neta.art ，世界工作台 `https://neta.art/world/<worldId>/studio`）。
-- 检索公开世界模板：`neta template search --query "<keyword>" --locale zh`（可用返回的 `id` 传给 `neta narrating seed --source <id>` 起步）。
+- 公开作品与世界工作台：**Neta Studio**（https://neta.art ，工作台 `https://neta.art/world/<worldId>/studio`）。
+- 检索已有 IP 的公开世界模板：`neta template search --query "<IP 官方英文或中文名>" --locale <en|zh> --debug`（不带 `--debug` 时异常也会静默返回 `[]`）。注：`narrating seed --source <id>` 仅在 Studio 会话同轮配合 `narrating save` 生效；通过 CLI 搭建新世界请读取下方 `create-world` 与 `world-reveal` 指南。
 
-## 创作来源 Space（只读）
+## 公开能力参考 Space（只读）
 
-直接读取对应入口：`neta -s <spaceId> spaces files cat <entryPath>`
+以下空间对所有登录用户公开只读（前两个空间亦在每个 Neta 世界沙箱中挂载于 `/mods/neta` 与 `/mods/neta-skills`），按需读取：`neta -s <spaceId> spaces files cat <entryPath>`
 
 | 能力 | Space ID | 入口路径 |
 | --- | --- | --- |
-| Style（画风） | `d95744b4-07f6-4836-8209-f1c6ece7658b` | `Studio_Styles/AGENT_GUIDE.md` |
-| Game Maker · 通用 | `07f109e8-1052-41b0-b819-61fe1eb4ac9e` | `.agents/skills/game-maker/SKILL.md` |
-| Game Maker · AVG | `07f109e8-1052-41b0-b819-61fe1eb4ac9e` | `.agents/skills/create-avg/SKILL.md` |
-| Game Maker · 城建 | `07f109e8-1052-41b0-b819-61fe1eb4ac9e` | `.agents/skills/city-builder-engine/SKILL.md` |
-| Game Maker · 格斗 | `07f109e8-1052-41b0-b819-61fe1eb4ac9e` | `.agents/skills/brawl-creator/SKILL.md` |
-| Fandom Wiki | `1a47e736-d2be-40b9-8414-e4e0c5b204b8` | `.agents/skills/fandom-wiki/SKILL.md` |
-| OKP 搜索 | `6f356f7e-72b4-4635-958f-e1197dfb4cba` | `.agents/skills/okp-search/SKILL.md` |
-| Character Traits | `a94237d0-a290-445a-955f-ad2b54045d36` | `.agents/skills/character-traits/SKILL.md` |
+| 世界创建与展卷 | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-world/SKILL.md`、`.agents/skills/world-reveal/SKILL.md` |
+| 世界单点增删改查 | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/world-ops/SKILL.md` |
+| 网页作品与小手机样式 | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-web-work/SKILL.md`、`.agents/skills/phone-style/SKILL.md` |
+| Roleplay 角色卡与剧情 | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-roleplay/SKILL.md` |
+| 世界生成与官方画风库（V6） | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/generate/SKILL.md`、`.agents/skills/generate/references/image/style-library/README.md` |
+| 角色语音与配音 | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/speech/SKILL.md` |
+| 网页游戏通用与视觉质检 | `3d4c94b0-4737-45aa-b92c-a466aadb759b` | `.agents/skills/game-maker/SKILL.md`、`.agents/skills/game-visual-qa/SKILL.md` |
+| AVG 视觉小说 / 格斗游戏 | `3d4c94b0-4737-45aa-b92c-a466aadb759b` | `.agents/skills/create-avg/SKILL.md`、`.agents/skills/brawl-creator/SKILL.md` |
+| 互动世界地图 / 3D 立体书 | `3d4c94b0-4737-45aa-b92c-a466aadb759b` | `.agents/skills/world-map-experience/SKILL.md`、`.agents/skills/pop-up-storybook/SKILL.md` |
+| Fandom Wiki 检索 | `1a47e736-d2be-40b9-8414-e4e0c5b204b8` | `.agents/skills/fandom-wiki/SKILL.md` |
+| OKP 知识检索 | `6f356f7e-72b4-4635-958f-e1197dfb4cba` | `.agents/skills/okp-search/SKILL.md` |
