@@ -4,25 +4,24 @@ metadata:
   version: "3.0.0"
   language: "zh-CN"
   cli: "@neta-art/neta-cli"
-description: 通过本地 Neta CLI（@neta-art/neta-cli）进行 Neta World 创作与 Cohub 操作：世界/角色/作品/Roleplay/手机配置、多模态素材生成、Space 文件与 Runtime 管理、Web App 发布与 SDK 接入。
+description: 使用 Neta CLI（@neta-art/neta-cli）创作 Neta 世界、角色和互动剧情，配置世界手机，生成多模态素材，发布 Neta 世界网页作品，或同步本地项目。
 ---
 
-# Neta CLI（World & Cohub）
+# Neta CLI
 
-统一使用 `neta`（`@neta-art/neta-cli`，需 Node ≥ 24）。`neta` 原生处理 Neta World 命令，其余命令自动透传给内置 Cohub CLI，且 `-s` 和路径参数同时支持 Space ID、`<owner>/<slug>` 与 World ID（`world_...` / `world_...:path`）。
+统一使用 `neta`（`@neta-art/neta-cli`，需 Node ≥ 24）。在 Neta 世界工作区内运行世界创作与作品发布命令。
 
 ## 环境与身份
 
 ```bash
 neta --version                # @neta-art/neta-cli 版本
-neta version                  # 内置 Cohub CLI 版本
-neta auth whoami --json       # 检查登录态（凭证位于 ~/.config/cohub/auth.json）
+neta auth whoami --json       # 检查登录态
 neta auth login               # 未登录时设备码登录
 ```
 
 缺失时安装：`npm install -g @neta-art/neta-cli`。
 
-Space 目标解析顺序：`-s/--space` > `COHUB_SPACE_ID` > 当前目录 Runtime 绑定 > Home Space。查询当前目标：`neta spaces get --json` / `neta spaces ls --json`。
+用 `neta spaces get --json` 查看当前空间，或用 `neta spaces ls --json` 查找目标空间。管理空间文件时用 `neta -s <spaceId> spaces files …` 指定目标。
 
 ## 命令路由
 
@@ -33,22 +32,19 @@ Space 目标解析顺序：`-s/--space` > `COHUB_SPACE_ID` > 当前目录 Runtim
 | 世界配置与阶段 | `neta config` / `world` / `phase` | `neta help conventions` |
 | 世界手机 | `neta phone` | `neta help phone-theme` / `phone-style` / `phone-notify` / `config-phone-social` |
 | 文档与实体 | `neta document` / `atom` | `neta atom --help` |
-| 世界作品 & Web Work | `neta work` | `neta help work-web` |
+| 世界作品与网页作品 | `neta work` | `neta help work-web` |
 | Roleplay 卡片 | `neta roleplay` | `neta help roleplay-card` / `roleplay-lorebook` / `roleplay-files` |
 | 多模态生成 | `neta generate`（`image`/`video`/`audio`/`3d`/`status`/`reconcile`） | [生成](references/生成.md)、`neta help generate-models` |
 | 叙事与长文阅读 | `neta narrating` / `reveal` / `seed` | `neta help narrating-json` / `reveal-steps` |
 | 表单与产物 | `neta questionnaire` / `artifact` | `neta help questionnaire-format` / `artifact-page` |
 | 检索与模板 | `neta find` / `template` | `neta find --help` |
-| Cohub 透传 | `neta auth` / `spaces` / `apps`（或 `works`）/ `models` / `tasks` / `runtime` / `public` / `boards` / `prompt` / `run` | `neta help cohub` |
-
-> 注意：`neta work` 是 Neta 世界作品命令；Cohub App 管理用 `neta apps`（或 `neta works`）。
+| 空间文件与本地项目 | `neta spaces files` / `neta runtime` | `neta spaces files --help` / `neta runtime --help` |
 
 ## 按需加载参考
 
 - 多模态生成（图 / 视频 / 音频 / 3D）：[生成](references/生成.md)
-- 发布本地 HTML / 站点、更新 App、批量上传：[发布](references/发布.md)（含 [发布体验](references/发布体验.md) 与 [发布卡](references/发布卡.md)）
+- 发布与更新 Neta 世界网页作品：[发布](references/发布.md)（含 [发布体验](references/发布体验.md) 与 [发布卡](references/发布卡.md)）
 - 本地项目 Runtime 绑定、会话同步与历史导入：[本地接入](references/本地接入.md)
-- App SDK 接入、Actions、访客授权、商业化与 402 计费码：[App 开发](references/app-developer.md)
 
 ## 作品与模板参考（Neta Studio）
 
@@ -69,4 +65,3 @@ Space 目标解析顺序：`-s/--space` > `COHUB_SPACE_ID` > 当前目录 Runtim
 | Fandom Wiki | `1a47e736-d2be-40b9-8414-e4e0c5b204b8` | `.agents/skills/fandom-wiki/SKILL.md` |
 | OKP 搜索 | `6f356f7e-72b4-4635-958f-e1197dfb4cba` | `.agents/skills/okp-search/SKILL.md` |
 | Character Traits | `a94237d0-a290-445a-955f-ad2b54045d36` | `.agents/skills/character-traits/SKILL.md` |
-| Cohub 源码与文档 | `cf327f11-5065-4f3a-bfe5-cdb0a70f3377` | `packages/cli/README.md`、`docs/product/zh/` |
