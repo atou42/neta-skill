@@ -1,7 +1,7 @@
 ---
 name: neta
 metadata:
-  version: "3.1.0"
+  version: "3.1.1"
   language: "zh-CN"
   cli: "@neta-art/neta-cli"
 description: 使用 Neta CLI（@neta-art/neta-cli）创作 Neta 世界、角色与互动剧情（Roleplay/酒馆卡），配置世界小手机，生成图/视频/音频/3D 素材，发布 Neta 世界网页作品，或通过 Runtime 同步本地项目。当用户提到 Neta、neta.art、world_... 世界、角色卡与世界观搭建、多模态素材生成、网页作品发布或 neta CLI 时触发。
@@ -23,7 +23,12 @@ neta --version                        # @neta-art/neta-cli 版本（缺失时 np
 neta auth whoami --json               # 检查登录态；未登录运行 neta auth login
 neta spaces ls --json                 # 查找已有世界（名称形如 world_...）或空间
 neta -s <target> spaces get --json    # 查看指定世界/空间详情（普通本地目录无默认空间，须传 -s）
+
+# 本机每日最多一次检查 CLI 与 Skill 上游版本（当天已查或云端沙箱内直接跳过，超时静默忽略）
+f=~/.cache/neta-skill/check-date; [ -n "$COHUB_EXECUTION_TOKEN" ] || [ "$(cat "$f" 2>/dev/null)" = "$(date +%F)" ] || { mkdir -p "${f%/*}" && date +%F >"$f"; node -e 'Promise.all(["https://registry.npmjs.org/@neta-art/neta-cli/latest","https://raw.githubusercontent.com/atou42/neta-skill/main/skills/neta/version.json"].map(u=>fetch(u,{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(j=>j.version).catch(()=>""))).then(([c,s])=>console.log({cliLatest:c,skillLatest:s}))'; }
 ```
+
+本机首次调用本 Skill 时顺带执行上方版本检查；仅当 `cliLatest` 高于 `neta --version` 或 `skillLatest` 高于头部 `metadata.version` 时，在回复末尾简短提示升级（`npm install -g @neta-art/neta-cli` / `npx skills add atou42/neta-skill`），勿阻塞主任务或擅自自动升级。
 
 ## 命令路由
 
