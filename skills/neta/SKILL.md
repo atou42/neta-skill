@@ -1,7 +1,7 @@
 ---
 name: neta
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
   language: "en"
   cli: "@neta-art/neta-cli"
 description: >-
@@ -39,6 +39,8 @@ Run the version check once on the first local invocation of the day. Only if `cl
 
 Check exact flags and JSON schemas with `neta <cmd> --help` or `neta help <topic>`. Write commands (`atom add/update/mv`, `roleplay`, `config set`) read one JSON object per line (NDJSON) from stdin; never hand-edit `.neta/` or `works/*.json`.
 
+Structured world entities (`world/characters/*.md`, `world/locations/*.md`, `world/events/*.md`, `world/props/*.md`, relations, and `@CharacterName` cover references) and world works (`works/*.json` via `work import`, `generate`, or `work publish`) must be created or updated through `node /mods/neta/neta atom|work|reveal …` (via `neta -s <worldId> run -- …` remotely) rather than raw `spaces files cp` uploads.
+
 | Domain | Commands | Help Topics / References |
 | --- | --- | --- |
 | World config & phase | `neta config` / `world` / `phase` | `neta help conventions` / `output` |
@@ -70,7 +72,7 @@ All spaces below are publicly readable by signed-in users (the first two are als
 | Capability | Space ID | Entry Path |
 | --- | --- | --- |
 | World creation & Board reveal | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-world/SKILL.md`, `.agents/skills/world-reveal/SKILL.md` |
-| Single-item world edits | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/world-ops/SKILL.md` |
+| Single-item world & Board edits | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/world-ops/SKILL.md`, `.agents/skills/board-ops/SKILL.md` |
 | Web works & phone styling | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-web-work/SKILL.md`, `.agents/skills/phone-style/SKILL.md` |
 | Roleplay & tavern cards | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/create-roleplay/SKILL.md` |
 | World generation & Style Library (V6) | `aeb5af3c-4570-45c0-a4ba-794c2055352a` | `.agents/skills/generate/SKILL.md`, `.agents/skills/generate/references/image/style-library/README.md` |

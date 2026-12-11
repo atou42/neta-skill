@@ -29,6 +29,10 @@ node /mods/neta/neta generate video params [--image <source>]...
 node /mods/neta/neta generate audio params
 node /mods/neta/neta generate 3d params [--param operation=<operation>]
 
+# Override the active world model per call without web UI checkboxes (IMAGE / VIDEO / AUDIO / 3D):
+neta -s <worldId> run -- env NETA_DEFAULT_IMAGE_MODEL=<model> node /mods/neta/neta generate image params
+neta -s <worldId> run -- env NETA_DEFAULT_IMAGE_MODEL=<model> node /mods/neta/neta generate image --prompt "@Lynn, standing beneath the lighthouse" --work-title "Lynn at the Lighthouse"
+
 # 2) Submit generation (writes works/<id>.json and world/media/studio/)
 node /mods/neta/neta generate image --prompt "@Lynn, standing beneath the lighthouse" --work-title "Lynn at the Lighthouse" [--param aspect_ratio=3:4]
 node /mods/neta/neta generate video --prompt "<prompt>" --image first_frame=uploads/in.png --async
